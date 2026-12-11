@@ -1,0 +1,262 @@
+
+#include <iostream>
+#include <string>
+#include <queue>
+#include <vector>
+using namespace std;
+
+struct Node {
+    string name;
+    Node* left;
+    Node* right;
+};
+
+// Create new node
+Node* createNode(string name) {
+    Node* newNode = new Node;
+
+    newNode->name = name;
+    newNode->left = NULL;
+    newNode->right = NULL;
+
+    return newNode;
+}
+
+// Insert file or folder
+Node* insertNode(Node* root, string name) {
+    if (root == NULL)
+        return createNode(name);
+
+    if (name < root->name)
+        root->left = insertNode(root->left, name);
+
+    else if (name > root->name)
+        root->right = insertNode(root->right, name);
+
+    else
+        cout << "File already exists!\n";
+
+    return root;
+}
+
+// Search file or folder
+void searchNode(Node* root, string name) {
+    if (root == NULL) {
+        cout << "File or folder not found!\n";
+        return;
+    }
+
+    if (root->name == name) {
+        cout << "File or folder found!\n";
+    }
+    else if (name < root->name) {
+        searchNode(root->left, name);
+    }
+    else {
+        searchNode(root->right, name);
+    }
+}
+
+// Find minimum node
+Node* findMin(Node* root) {
+    while (root->left != NULL)
+        root = root->left;
+
+    return root;
+}
+
+// Delete file or folder
+Node* deleteNode(Node* root, string name) {
+    if (root == NULL)
+        return NULL;
+
+    if (name < root->name)
+        root->left = deleteNode(root->left, name);
+
+    else if (name > root->name)
+        root->right = deleteNode(root->right, name);
+
+    else {
+        if (root->left == NULL) {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        else if (root->right == NULL) {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        Node* temp = findMin(root->right);
+
+        root->name = temp->name;
+
+        root->right = deleteNode(root->right, temp->name);
+    }
+
+    return root;
+}
+
+// Preorder Traversal
+void preorder(Node* root) {
+    if (root != NULL) {
+        cout << root->name << " ";
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+// Inorder Traversal
+void inorder(Node* root) {
+    if (root != NULL) {
+        inorder(root->left);
+        cout << root->name << " ";
+        inorder(root->right);
+    }
+}
+
+// Postorder Traversal
+void postorder(Node* root) {
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        cout << root->name << " ";
+    }
+}
+
+// Level-order Traversal
+void levelOrder(Node* root) {
+    if (root == NULL)
+        return;
+
+    queue<Node*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        Node* temp = q.front();
+        q.pop();
+
+        cout << temp->name << " ";
+
+        if (temp->left != NULL)
+            q.push(temp->left);
+
+        if (temp->right != NULL)
+            q.push(temp->right);
+    }
+}
+
+// Binary Heap for task priority
+void addTask(priority_queue<int>& tasks) {
+    int priority;
+
+    cout << "Enter task priority: ";
+    cin >> priority;
+
+    tasks.push(priority);
+
+    cout << "Task added successfully!\n";
+}
+
+void processTask(priority_queue<int>& tasks) {
+    if (tasks.empty()) {
+        cout << "No pending tasks!\n";
+        return;
+    }
+
+    cout << "Processing highest priority task: "
+         << tasks.top() << endl;
+
+    tasks.pop();
+}
+
+int main() {
+    Node* root = NULL;
+
+    priority_queue<int> tasks;
+
+    int choice;
+    string name;
+
+    do {
+        cout << "\n===== FILE AND FOLDER MANAGEMENT =====\n";
+        cout << "1. Create File/Folder\n";
+        cout << "2. Search File/Folder\n";
+        cout << "3. Delete File/Folder\n";
+        cout << "4. Preorder Traversal\n";
+        cout << "5. Inorder Traversal\n";
+        cout << "6. Postorder Traversal\n";
+        cout << "7. Level Order Traversal\n";
+        cout << "8. Add Priority Task\n";
+        cout << "9. Process Priority Task\n";
+        cout << "10. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter File/Folder Name: ";
+                cin >> name;
+                root = insertNode(root, name);
+                break;
+
+            case 2:
+                cout << "Enter Name to Search: ";
+                cin >> name;
+                searchNode(root, name);
+                break;
+
+            case 3:
+                cout << "Enter Name to Delete: ";
+                cin >> name;
+                root = deleteNode(root, name);
+                cout << "Delete operation completed!\n";
+                break;
+
+            case 4:
+                cout << "Preorder: ";
+                preorder(root);
+                cout << endl;
+                break;
+
+            case 5:
+                cout << "Inorder: ";
+                inorder(root);
+                cout << endl;
+                break;
+
+            case 6:
+                cout << "Postorder: ";
+                postorder(root);
+                cout << endl;
+                break;
+
+            case 7:
+                cout << "Level Order: ";
+                levelOrder(root);
+                cout << endl;
+                break;
+
+            case 8:
+                addTask(tasks);
+                break;
+
+            case 9:
+                processTask(tasks);
+                break;
+
+            case 10:
+                cout << "Exiting system...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 10);
+
+    return 0;
+}
