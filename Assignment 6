@@ -1,0 +1,166 @@
+
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+
+struct Customer {
+    int token;
+    string name;
+};
+
+queue<Customer> normalQueue;
+queue<Customer> priorityQueue;
+stack<Customer> servedHistory;
+
+int tokenNumber = 1;
+
+// Generate token
+void generateToken() {
+    Customer c;
+
+    c.token = tokenNumber++;
+
+    cout << "Enter Customer Name: ";
+    cin >> c.name;
+
+    int type;
+
+    cout << "1. Normal Customer\n";
+    cout << "2. Senior Citizen\n";
+    cout << "3. Differently-Abled Customer\n";
+    cout << "Enter Customer Type: ";
+    cin >> type;
+
+    if (type == 1) {
+        normalQueue.push(c);
+        cout << "Normal Token Generated: " << c.token << endl;
+    }
+    else if (type == 2 || type == 3) {
+        priorityQueue.push(c);
+        cout << "Priority Token Generated: " << c.token << endl;
+    }
+    else {
+        cout << "Invalid customer type!\n";
+        tokenNumber--;
+    }
+}
+
+// Serve customer
+void serveCustomer() {
+    Customer c;
+
+    if (!priorityQueue.empty()) {
+        c = priorityQueue.front();
+        priorityQueue.pop();
+    }
+    else if (!normalQueue.empty()) {
+        c = normalQueue.front();
+        normalQueue.pop();
+    }
+    else {
+        cout << "No customers waiting!\n";
+        return;
+    }
+
+    cout << "\nServing Customer\n";
+    cout << "Token Number: " << c.token << endl;
+    cout << "Customer Name: " << c.name << endl;
+
+    servedHistory.push(c);
+
+    cout << "Customer served successfully!\n";
+}
+
+// Display waiting customers
+void displayWaiting() {
+    if (priorityQueue.empty() && normalQueue.empty()) {
+        cout << "No customers waiting!\n";
+        return;
+    }
+
+    queue<Customer> temp;
+
+    cout << "\nPriority Customers:\n";
+
+    temp = priorityQueue;
+
+    while (!temp.empty()) {
+        cout << "Token: " << temp.front().token;
+        cout << " Name: " << temp.front().name << endl;
+        temp.pop();
+    }
+
+    cout << "\nNormal Customers:\n";
+
+    temp = normalQueue;
+
+    while (!temp.empty()) {
+        cout << "Token: " << temp.front().token;
+        cout << " Name: " << temp.front().name << endl;
+        temp.pop();
+    }
+}
+
+// Display served history
+void displayHistory() {
+    if (servedHistory.empty()) {
+        cout << "No served customers!\n";
+        return;
+    }
+
+    stack<Customer> temp = servedHistory;
+
+    cout << "\nRecently Served Customers:\n";
+
+    while (!temp.empty()) {
+        cout << "Token: " << temp.top().token;
+        cout << " Name: " << temp.top().name << endl;
+        temp.pop();
+    }
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== BANK TOKEN MANAGEMENT SYSTEM =====\n";
+        cout << "1. Generate Token\n";
+        cout << "2. Serve Customer\n";
+        cout << "3. Display Waiting Customers\n";
+        cout << "4. Display Served History\n";
+        cout << "5. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                generateToken();
+                break;
+
+            case 2:
+                serveCustomer();
+                break;
+
+            case 3:
+                displayWaiting();
+                break;
+
+            case 4:
+                displayHistory();
+                break;
+
+            case 5:
+                cout << "Exiting system...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
