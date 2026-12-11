@@ -1,0 +1,162 @@
+
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+
+queue<string> normalQueue;
+queue<string> urgentQueue;
+stack<string> resolvedStack;
+
+// Add normal customer request
+void addNormalRequest() {
+    string name;
+
+    cout << "Enter Customer Name: ";
+    cin >> name;
+
+    normalQueue.push(name);
+
+    cout << "Request added to normal queue!\n";
+}
+
+// Add urgent customer request
+void addUrgentRequest() {
+    string name;
+
+    cout << "Enter Customer Name: ";
+    cin >> name;
+
+    urgentQueue.push(name);
+
+    cout << "Urgent request added!\n";
+}
+
+// Process customer request
+void processRequest() {
+    string name;
+
+    if (!urgentQueue.empty()) {
+        name = urgentQueue.front();
+        urgentQueue.pop();
+    }
+    else if (!normalQueue.empty()) {
+        name = normalQueue.front();
+        normalQueue.pop();
+    }
+    else {
+        cout << "No pending requests!\n";
+        return;
+    }
+
+    cout << "Processing request of: " << name << endl;
+
+    resolvedStack.push(name);
+
+    cout << "Request resolved successfully!\n";
+}
+
+// Display resolved requests
+void displayResolved() {
+    if (resolvedStack.empty()) {
+        cout << "No resolved requests!\n";
+        return;
+    }
+
+    stack<string> temp = resolvedStack;
+
+    cout << "\nRecently Resolved Requests:\n";
+
+    while (!temp.empty()) {
+        cout << temp.top() << endl;
+        temp.pop();
+    }
+}
+
+// Recursive IVR menu
+void IVR() {
+    int choice;
+
+    cout << "\n===== CUSTOMER IVR =====\n";
+    cout << "1. Technical Support\n";
+    cout << "2. Billing Support\n";
+    cout << "3. General Enquiry\n";
+    cout << "4. Return to Main Menu\n";
+
+    cout << "Enter choice: ";
+    cin >> choice;
+
+    switch (choice) {
+        case 1:
+            cout << "Connecting to Technical Support...\n";
+            IVR();
+            break;
+
+        case 2:
+            cout << "Connecting to Billing Support...\n";
+            IVR();
+            break;
+
+        case 3:
+            cout << "Connecting to General Enquiry...\n";
+            IVR();
+            break;
+
+        case 4:
+            return;
+
+        default:
+            cout << "Invalid choice!\n";
+            IVR();
+    }
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== CUSTOMER SERVICE SYSTEM =====\n";
+        cout << "1. Add Normal Request\n";
+        cout << "2. Add Urgent Request\n";
+        cout << "3. Process Request\n";
+        cout << "4. Display Resolved Requests\n";
+        cout << "5. IVR Menu\n";
+        cout << "6. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addNormalRequest();
+                break;
+
+            case 2:
+                addUrgentRequest();
+                break;
+
+            case 3:
+                processRequest();
+                break;
+
+            case 4:
+                displayResolved();
+                break;
+
+            case 5:
+                IVR();
+                break;
+
+            case 6:
+                cout << "Exiting system...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
