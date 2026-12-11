@@ -1,0 +1,241 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int SIZE = 10;
+
+struct Patient {
+    int patientID;
+    string name;
+    int age;
+    string disease;
+
+    Patient* next;
+    Patient* hashNext;
+};
+
+Patient* head = NULL;
+Patient* hashTable[SIZE] = {NULL};
+
+// Hash function
+int hashFunction(int id) {
+    return id % SIZE;
+}
+
+// Search patient using Hash Table
+Patient* searchPatient(int id) {
+    int index = hashFunction(id);
+
+    Patient* temp = hashTable[index];
+
+    while (temp != NULL) {
+        if (temp->patientID == id)
+            return temp;
+
+        temp = temp->hashNext;
+    }
+
+    return NULL;
+}
+
+// Register new patient
+void registerPatient() {
+    Patient* newPatient = new Patient;
+
+    cout << "Enter Patient ID: ";
+    cin >> newPatient->patientID;
+
+    if (searchPatient(newPatient->patientID) != NULL) {
+        cout << "Patient ID already exists!\n";
+        delete newPatient;
+        return;
+    }
+
+    cin.ignore();
+
+    cout << "Enter Patient Name: ";
+    getline(cin, newPatient->name);
+
+    cout << "Enter Age: ";
+    cin >> newPatient->age;
+
+    cin.ignore();
+
+    cout << "Enter Disease: ";
+    getline(cin, newPatient->disease);
+
+    // Insert into Linked List
+    newPatient->next = head;
+    head = newPatient;
+
+    // Insert into Hash Table using Chaining
+    int index = hashFunction(newPatient->patientID);
+
+    newPatient->hashNext = hashTable[index];
+    hashTable[index] = newPatient;
+
+    cout << "Patient registered successfully!\n";
+}
+
+// Display all patients
+void displayPatients() {
+    Patient* temp = head;
+
+    if (temp == NULL) {
+        cout << "No patient records found!\n";
+        return;
+    }
+
+    while (temp != NULL) {
+        cout << "\nPatient ID: " << temp->patientID;
+        cout << "\nName: " << temp->name;
+        cout << "\nAge: " << temp->age;
+        cout << "\nDisease: " << temp->disease;
+        cout << "\n--------------------\n";
+
+        temp = temp->next;
+    }
+}
+
+// Update patient information
+void updatePatient() {
+    int id;
+
+    cout << "Enter Patient ID: ";
+    cin >> id;
+
+    Patient* temp = searchPatient(id);
+
+    if (temp == NULL) {
+        cout << "Patient not found!\n";
+        return;
+    }
+
+    cin.ignore();
+
+    cout << "Enter New Name: ";
+    getline(cin, temp->name);
+
+    cout << "Enter New Age: ";
+    cin >> temp->age;
+
+    cin.ignore();
+
+    cout << "Enter New Disease: ";
+    getline(cin, temp->disease);
+
+    cout << "Patient information updated!\n";
+}
+
+// Discharge patient
+void dischargePatient() {
+    int id;
+
+    cout << "Enter Patient ID to discharge: ";
+    cin >> id;
+
+    Patient* temp = head;
+    Patient* prev = NULL;
+
+    while (temp != NULL && temp->patientID != id) {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == NULL) {
+        cout << "Patient not found!\n";
+        return;
+    }
+
+    // Remove from Linked List
+    if (prev == NULL)
+        head = temp->next;
+    else
+        prev->next = temp->next;
+
+    // Remove from Hash Table
+    int index = hashFunction(id);
+
+    Patient* h = hashTable[index];
+    Patient* hprev = NULL;
+
+    while (h != NULL && h->patientID != id) {
+        hprev = h;
+        h = h->hashNext;
+    }
+
+    if (h != NULL) {
+        if (hprev == NULL)
+            hashTable[index] = h->hashNext;
+        else
+            hprev->hashNext = h->hashNext;
+    }
+
+    delete temp;
+
+    cout << "Patient discharged successfully!\n";
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== HOSPITAL MANAGEMENT SYSTEM =====\n";
+        cout << "1. Register Patient\n";
+        cout << "2. Update Patient\n";
+        cout << "3. Discharge Patient\n";
+        cout << "4. Display All Patients\n";
+        cout << "5. Search Patient\n";
+        cout << "6. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                registerPatient();
+                break;
+
+            case 2:
+                updatePatient();
+                break;
+
+            case 3:
+                dischargePatient();
+                break;
+
+            case 4:
+                displayPatients();
+                break;
+
+            case 5: {
+                int id;
+                cout << "Enter Patient ID: ";
+                cin >> id;
+
+                Patient* p = searchPatient(id);
+
+                if (p != NULL) {
+                    cout << "Patient Found!\n";
+                    cout << "Name: " << p->name << endl;
+                    cout << "Disease: " << p->disease << endl;
+                }
+                else {
+                    cout << "Patient not found!\n";
+                }
+                break;
+            }
+
+            case 6:
+                cout << "Exiting system...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
