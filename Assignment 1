@@ -1,0 +1,196 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Book {
+    int bookID;
+    string title;
+    string author;
+    string category;
+    string department;
+};
+
+Book books[100];
+int count = 0;
+
+// Function to add a book
+void addBook() {
+    if (count == 100) {
+        cout << "Library is full!\n";
+        return;
+    }
+
+    cout << "Enter Book ID: ";
+    cin >> books[count].bookID;
+
+    cin.ignore();
+
+    cout << "Enter Book Title: ";
+    getline(cin, books[count].title);
+
+    cout << "Enter Author Name: ";
+    getline(cin, books[count].author);
+
+    cout << "Enter Category: ";
+    getline(cin, books[count].category);
+
+    cout << "Enter Department: ";
+    getline(cin, books[count].department);
+
+    count++;
+
+    cout << "Book added successfully!\n";
+}
+
+// Function to display all books
+void displayBooks() {
+    if (count == 0) {
+        cout << "No books available!\n";
+        return;
+    }
+
+    for (int i = 0; i < count; i++) {
+        cout << "\nBook ID: " << books[i].bookID;
+        cout << "\nTitle: " << books[i].title;
+        cout << "\nAuthor: " << books[i].author;
+        cout << "\nCategory: " << books[i].category;
+        cout << "\nDepartment: " << books[i].department;
+        cout << "\n----------------------\n";
+    }
+}
+
+// Function to search a book
+void searchBook() {
+    int id;
+    cout << "Enter Book ID to search: ";
+    cin >> id;
+
+    for (int i = 0; i < count; i++) {
+        if (books[i].bookID == id) {
+            cout << "Book Found!\n";
+            cout << "Title: " << books[i].title << endl;
+            cout << "Author: " << books[i].author << endl;
+            cout << "Category: " << books[i].category << endl;
+            cout << "Department: " << books[i].department << endl;
+            return;
+        }
+    }
+
+    cout << "Book not found!\n";
+}
+
+// Function to delete a book
+void deleteBook() {
+    int id;
+    cout << "Enter Book ID to delete: ";
+    cin >> id;
+
+    for (int i = 0; i < count; i++) {
+        if (books[i].bookID == id) {
+            for (int j = i; j < count - 1; j++) {
+                books[j] = books[j + 1];
+            }
+
+            count--;
+            cout << "Book deleted successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Book not found!\n";
+}
+
+// Function to sort books by title
+void sortBooks() {
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            if (books[j].title > books[j + 1].title) {
+                Book temp = books[j];
+                books[j] = books[j + 1];
+                books[j + 1] = temp;
+            }
+        }
+    }
+
+    cout << "Books sorted by title!\n";
+    displayBooks();
+}
+
+// Function to display books by department
+void displayByDepartment() {
+    string dept;
+    cin.ignore();
+
+    cout << "Enter Department: ";
+    getline(cin, dept);
+
+    bool found = false;
+
+    for (int i = 0; i < count; i++) {
+        if (books[i].department == dept) {
+            cout << "\nBook ID: " << books[i].bookID;
+            cout << "\nTitle: " << books[i].title;
+            cout << "\nAuthor: " << books[i].author << endl;
+            found = true;
+        }
+    }
+
+    if (!found) {
+        cout << "No books found in this department!\n";
+    }
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== SMART LIBRARY MANAGEMENT =====\n";
+        cout << "1. Add Book\n";
+        cout << "2. Display Books\n";
+        cout << "3. Search Book\n";
+        cout << "4. Delete Book\n";
+        cout << "5. Sort Books by Title\n";
+        cout << "6. Display Books by Department\n";
+        cout << "7. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addBook();
+                break;
+
+            case 2:
+                displayBooks();
+                break;
+
+            case 3:
+                searchBook();
+                break;
+
+            case 4:
+                deleteBook();
+                break;
+
+            case 5:
+                sortBooks();
+                break;
+
+            case 6:
+                displayByDepartment();
+                break;
+
+            case 7:
+                cout << "Exiting program...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
