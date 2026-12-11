@@ -1,0 +1,176 @@
+
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+
+queue<string> normalOrders;
+queue<string> vipOrders;
+stack<string> cancelledOrders;
+
+// Place normal order
+void placeNormalOrder() {
+    string order;
+
+    cout << "Enter Order Name: ";
+    cin >> order;
+
+    normalOrders.push(order);
+
+    cout << "Normal order placed successfully!\n";
+}
+
+// Place VIP order
+void placeVIPOrder() {
+    string order;
+
+    cout << "Enter VIP Order Name: ";
+    cin >> order;
+
+    vipOrders.push(order);
+
+    cout << "VIP order placed successfully!\n";
+}
+
+// Process order
+void processOrder() {
+    string order;
+
+    if (!vipOrders.empty()) {
+        order = vipOrders.front();
+        vipOrders.pop();
+    }
+    else if (!normalOrders.empty()) {
+        order = normalOrders.front();
+        normalOrders.pop();
+    }
+    else {
+        cout << "No pending orders!\n";
+        return;
+    }
+
+    cout << "Preparing Order: " << order << endl;
+    cout << "Order completed successfully!\n";
+}
+
+// Cancel order
+void cancelOrder() {
+    string order;
+
+    cout << "Enter cancelled order name: ";
+    cin >> order;
+
+    cancelledOrders.push(order);
+
+    cout << "Order cancelled successfully!\n";
+}
+
+// Display cancelled orders
+void displayCancelledOrders() {
+    if (cancelledOrders.empty()) {
+        cout << "No cancelled orders!\n";
+        return;
+    }
+
+    stack<string> temp = cancelledOrders;
+
+    cout << "\nCancelled Orders:\n";
+
+    while (!temp.empty()) {
+        cout << temp.top() << endl;
+        temp.pop();
+    }
+}
+
+// Recursive menu navigation
+void menuNavigation() {
+    int choice;
+
+    cout << "\n===== RESTAURANT MENU =====\n";
+    cout << "1. Pizza\n";
+    cout << "2. Burger\n";
+    cout << "3. Sandwich\n";
+    cout << "4. Return to Main Menu\n";
+
+    cout << "Enter choice: ";
+    cin >> choice;
+
+    switch (choice) {
+        case 1:
+            cout << "Pizza selected!\n";
+            menuNavigation();
+            break;
+
+        case 2:
+            cout << "Burger selected!\n";
+            menuNavigation();
+            break;
+
+        case 3:
+            cout << "Sandwich selected!\n";
+            menuNavigation();
+            break;
+
+        case 4:
+            return;
+
+        default:
+            cout << "Invalid choice!\n";
+            menuNavigation();
+    }
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== RESTAURANT ORDER SYSTEM =====\n";
+        cout << "1. Place Normal Order\n";
+        cout << "2. Place VIP Order\n";
+        cout << "3. Process Order\n";
+        cout << "4. Cancel Order\n";
+        cout << "5. Display Cancelled Orders\n";
+        cout << "6. Menu Navigation\n";
+        cout << "7. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                placeNormalOrder();
+                break;
+
+            case 2:
+                placeVIPOrder();
+                break;
+
+            case 3:
+                processOrder();
+                break;
+
+            case 4:
+                cancelOrder();
+                break;
+
+            case 5:
+                displayCancelledOrders();
+                break;
+
+            case 6:
+                menuNavigation();
+                break;
+
+            case 7:
+                cout << "Exiting system...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
