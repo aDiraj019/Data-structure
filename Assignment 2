@@ -1,0 +1,193 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Student {
+    int rollNo;
+    string name;
+    string program;
+    float marks;
+};
+
+Student s[100];
+int count = 0;
+
+// Add student
+void addStudent() {
+    if (count == 100) {
+        cout << "Student records are full!\n";
+        return;
+    }
+
+    cout << "Enter Roll Number: ";
+    cin >> s[count].rollNo;
+
+    cin.ignore();
+
+    cout << "Enter Name: ";
+    getline(cin, s[count].name);
+
+    cout << "Enter Program: ";
+    getline(cin, s[count].program);
+
+    cout << "Enter Marks: ";
+    cin >> s[count].marks;
+
+    count++;
+
+    cout << "Student added successfully!\n";
+}
+
+// Display students
+void displayStudents() {
+    if (count == 0) {
+        cout << "No records found!\n";
+        return;
+    }
+
+    for (int i = 0; i < count; i++) {
+        cout << "\nRoll Number: " << s[i].rollNo;
+        cout << "\nName: " << s[i].name;
+        cout << "\nProgram: " << s[i].program;
+        cout << "\nMarks: " << s[i].marks;
+        cout << "\n----------------------\n";
+    }
+}
+
+// Search student
+void searchStudent() {
+    int roll;
+    cout << "Enter Roll Number: ";
+    cin >> roll;
+
+    for (int i = 0; i < count; i++) {
+        if (s[i].rollNo == roll) {
+            cout << "Student Found!\n";
+            cout << "Name: " << s[i].name << endl;
+            cout << "Program: " << s[i].program << endl;
+            cout << "Marks: " << s[i].marks << endl;
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+// Update student
+void updateStudent() {
+    int roll;
+    cout << "Enter Roll Number to update: ";
+    cin >> roll;
+
+    for (int i = 0; i < count; i++) {
+        if (s[i].rollNo == roll) {
+            cin.ignore();
+
+            cout << "Enter New Name: ";
+            getline(cin, s[i].name);
+
+            cout << "Enter New Program: ";
+            getline(cin, s[i].program);
+
+            cout << "Enter New Marks: ";
+            cin >> s[i].marks;
+
+            cout << "Record updated successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+// Delete student
+void deleteStudent() {
+    int roll;
+    cout << "Enter Roll Number to delete: ";
+    cin >> roll;
+
+    for (int i = 0; i < count; i++) {
+        if (s[i].rollNo == roll) {
+            for (int j = i; j < count - 1; j++) {
+                s[j] = s[j + 1];
+            }
+
+            count--;
+            cout << "Record deleted successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+// Sort students according to marks
+void sortStudents() {
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            if (s[j].marks < s[j + 1].marks) {
+                Student temp = s[j];
+                s[j] = s[j + 1];
+                s[j + 1] = temp;
+            }
+        }
+    }
+
+    cout << "\nStudents Ranked According to Marks:\n";
+    displayStudents();
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== STUDENT MANAGEMENT SYSTEM =====\n";
+        cout << "1. Add Student\n";
+        cout << "2. Display Students\n";
+        cout << "3. Search Student\n";
+        cout << "4. Update Student\n";
+        cout << "5. Delete Student\n";
+        cout << "6. Rank Students\n";
+        cout << "7. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                displayStudents();
+                break;
+
+            case 3:
+                searchStudent();
+                break;
+
+            case 4:
+                updateStudent();
+                break;
+
+            case 5:
+                deleteStudent();
+                break;
+
+            case 6:
+                sortStudents();
+                break;
+
+            case 7:
+                cout << "Exiting program...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
