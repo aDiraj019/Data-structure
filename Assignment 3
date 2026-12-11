@@ -1,0 +1,234 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Product {
+    int productID;
+    string name;
+    string category;
+    float price;
+    int quantity;
+    string expiryDate;
+};
+
+Product p[100];
+int count = 0;
+
+// Add product
+void addProduct() {
+    if (count == 100) {
+        cout << "Inventory is full!\n";
+        return;
+    }
+
+    cout << "Enter Product ID: ";
+    cin >> p[count].productID;
+
+    cin.ignore();
+
+    cout << "Enter Product Name: ";
+    getline(cin, p[count].name);
+
+    cout << "Enter Category: ";
+    getline(cin, p[count].category);
+
+    cout << "Enter Price: ";
+    cin >> p[count].price;
+
+    cout << "Enter Quantity: ";
+    cin >> p[count].quantity;
+
+    cin.ignore();
+
+    cout << "Enter Expiry Date: ";
+    getline(cin, p[count].expiryDate);
+
+    count++;
+
+    cout << "Product added successfully!\n";
+}
+
+// Display products
+void displayProducts() {
+    if (count == 0) {
+        cout << "No products available!\n";
+        return;
+    }
+
+    for (int i = 0; i < count; i++) {
+        cout << "\nProduct ID: " << p[i].productID;
+        cout << "\nName: " << p[i].name;
+        cout << "\nCategory: " << p[i].category;
+        cout << "\nPrice: " << p[i].price;
+        cout << "\nQuantity: " << p[i].quantity;
+        cout << "\nExpiry Date: " << p[i].expiryDate;
+        cout << "\n----------------------\n";
+    }
+}
+
+// Search product
+void searchProduct() {
+    int id;
+    cout << "Enter Product ID: ";
+    cin >> id;
+
+    for (int i = 0; i < count; i++) {
+        if (p[i].productID == id) {
+            cout << "Product Found!\n";
+            cout << "Name: " << p[i].name << endl;
+            cout << "Price: " << p[i].price << endl;
+            cout << "Quantity: " << p[i].quantity << endl;
+            return;
+        }
+    }
+
+    cout << "Product not found!\n";
+}
+
+// Update product
+void updateProduct() {
+    int id;
+    cout << "Enter Product ID: ";
+    cin >> id;
+
+    for (int i = 0; i < count; i++) {
+        if (p[i].productID == id) {
+            cin.ignore();
+
+            cout << "Enter New Product Name: ";
+            getline(cin, p[i].name);
+
+            cout << "Enter New Category: ";
+            getline(cin, p[i].category);
+
+            cout << "Enter New Price: ";
+            cin >> p[i].price;
+
+            cout << "Enter New Quantity: ";
+            cin >> p[i].quantity;
+
+            cin.ignore();
+
+            cout << "Enter New Expiry Date: ";
+            getline(cin, p[i].expiryDate);
+
+            cout << "Product updated successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Product not found!\n";
+}
+
+// Delete product
+void deleteProduct() {
+    int id;
+    cout << "Enter Product ID: ";
+    cin >> id;
+
+    for (int i = 0; i < count; i++) {
+        if (p[i].productID == id) {
+            for (int j = i; j < count - 1; j++) {
+                p[j] = p[j + 1];
+            }
+
+            count--;
+            cout << "Product deleted successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Product not found!\n";
+}
+
+// Sort products by price
+void sortByPrice() {
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            if (p[j].price > p[j + 1].price) {
+                Product temp = p[j];
+                p[j] = p[j + 1];
+                p[j + 1] = temp;
+            }
+        }
+    }
+
+    cout << "Products sorted by price!\n";
+    displayProducts();
+}
+
+// Sort products by quantity
+void sortByQuantity() {
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            if (p[j].quantity > p[j + 1].quantity) {
+                Product temp = p[j];
+                p[j] = p[j + 1];
+                p[j + 1] = temp;
+            }
+        }
+    }
+
+    cout << "Products sorted by quantity!\n";
+    displayProducts();
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== GROCERY INVENTORY SYSTEM =====\n";
+        cout << "1. Add Product\n";
+        cout << "2. Display Products\n";
+        cout << "3. Search Product\n";
+        cout << "4. Update Product\n";
+        cout << "5. Delete Product\n";
+        cout << "6. Sort by Price\n";
+        cout << "7. Sort by Quantity\n";
+        cout << "8. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addProduct();
+                break;
+
+            case 2:
+                displayProducts();
+                break;
+
+            case 3:
+                searchProduct();
+                break;
+
+            case 4:
+                updateProduct();
+                break;
+
+            case 5:
+                deleteProduct();
+                break;
+
+            case 6:
+                sortByPrice();
+                break;
+
+            case 7:
+                sortByQuantity();
+                break;
+
+            case 8:
+                cout << "Exiting program...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 8);
+
+    return 0;
+}
