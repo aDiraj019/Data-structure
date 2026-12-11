@@ -1,0 +1,291 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int SIZE = 10;
+
+struct Student {
+    int rollNo;
+    string name;
+    string program;
+    string course;
+
+    Student* next;
+    Student* hashNext;
+};
+
+Student* head = NULL;
+Student* hashTable[SIZE] = {NULL};
+
+// Hash function
+int hashFunction(int roll) {
+    return roll % SIZE;
+}
+
+// Search student using Hash Table
+Student* searchStudent(int roll) {
+    int index = hashFunction(roll);
+
+    Student* temp = hashTable[index];
+
+    while (temp != NULL) {
+        if (temp->rollNo == roll)
+            return temp;
+
+        temp = temp->hashNext;
+    }
+
+    return NULL;
+}
+
+// Register new student
+void registerStudent() {
+    Student* newStudent = new Student;
+
+    cout << "Enter Roll Number: ";
+    cin >> newStudent->rollNo;
+
+    if (searchStudent(newStudent->rollNo) != NULL) {
+        cout << "Roll Number already exists!\n";
+        delete newStudent;
+        return;
+    }
+
+    cin.ignore();
+
+    cout << "Enter Student Name: ";
+    getline(cin, newStudent->name);
+
+    cout << "Enter Program: ";
+    getline(cin, newStudent->program);
+
+    newStudent->course = "Not Enrolled";
+
+    // Insert into Linked List
+    newStudent->next = head;
+    head = newStudent;
+
+    // Insert into Hash Table
+    int index = hashFunction(newStudent->rollNo);
+
+    newStudent->hashNext = hashTable[index];
+    hashTable[index] = newStudent;
+
+    cout << "Student registered successfully!\n";
+}
+
+// Display all students
+void displayStudents() {
+    Student* temp = head;
+
+    if (temp == NULL) {
+        cout << "No student records found!\n";
+        return;
+    }
+
+    while (temp != NULL) {
+        cout << "\nRoll Number: " << temp->rollNo;
+        cout << "\nName: " << temp->name;
+        cout << "\nProgram: " << temp->program;
+        cout << "\nCourse: " << temp->course;
+        cout << "\n--------------------\n";
+
+        temp = temp->next;
+    }
+}
+
+// Update student information
+void updateStudent() {
+    int roll;
+
+    cout << "Enter Roll Number: ";
+    cin >> roll;
+
+    Student* temp = searchStudent(roll);
+
+    if (temp == NULL) {
+        cout << "Student not found!\n";
+        return;
+    }
+
+    cin.ignore();
+
+    cout << "Enter New Name: ";
+    getline(cin, temp->name);
+
+    cout << "Enter New Program: ";
+    getline(cin, temp->program);
+
+    cout << "Student information updated!\n";
+}
+
+// Enroll student in course
+void enrollStudent() {
+    int roll;
+
+    cout << "Enter Roll Number: ";
+    cin >> roll;
+
+    Student* temp = searchStudent(roll);
+
+    if (temp == NULL) {
+        cout << "Student not found!\n";
+        return;
+    }
+
+    cin.ignore();
+
+    cout << "Enter Course Name: ";
+    getline(cin, temp->course);
+
+    cout << "Student enrolled successfully!\n";
+}
+
+// Withdraw student from course
+void withdrawStudent() {
+    int roll;
+
+    cout << "Enter Roll Number: ";
+    cin >> roll;
+
+    Student* temp = searchStudent(roll);
+
+    if (temp == NULL) {
+        cout << "Student not found!\n";
+        return;
+    }
+
+    temp->course = "Not Enrolled";
+
+    cout << "Student withdrawn from course!\n";
+}
+
+// Remove student record
+void removeStudent() {
+    int roll;
+
+    cout << "Enter Roll Number to remove: ";
+    cin >> roll;
+
+    Student* temp = head;
+    Student* prev = NULL;
+
+    while (temp != NULL && temp->rollNo != roll) {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == NULL) {
+        cout << "Student not found!\n";
+        return;
+    }
+
+    // Remove from Linked List
+    if (prev == NULL)
+        head = temp->next;
+    else
+        prev->next = temp->next;
+
+    // Remove from Hash Table
+    int index = hashFunction(roll);
+
+    Student* h = hashTable[index];
+    Student* hprev = NULL;
+
+    while (h != NULL && h->rollNo != roll) {
+        hprev = h;
+        h = h->hashNext;
+    }
+
+    if (h != NULL) {
+        if (hprev == NULL)
+            hashTable[index] = h->hashNext;
+        else
+            hprev->hashNext = h->hashNext;
+    }
+
+    delete temp;
+
+    cout << "Student record removed successfully!\n";
+}
+
+// Search student
+void searchAndDisplay() {
+    int roll;
+
+    cout << "Enter Roll Number: ";
+    cin >> roll;
+
+    Student* temp = searchStudent(roll);
+
+    if (temp != NULL) {
+        cout << "\nStudent Found!\n";
+        cout << "Roll Number: " << temp->rollNo << endl;
+        cout << "Name: " << temp->name << endl;
+        cout << "Program: " << temp->program << endl;
+        cout << "Course: " << temp->course << endl;
+    }
+    else {
+        cout << "Student not found!\n";
+    }
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n===== UNIVERSITY MANAGEMENT SYSTEM =====\n";
+        cout << "1. Register Student\n";
+        cout << "2. Update Student\n";
+        cout << "3. Enroll in Course\n";
+        cout << "4. Withdraw from Course\n";
+        cout << "5. Remove Student\n";
+        cout << "6. Display All Students\n";
+        cout << "7. Search Student\n";
+        cout << "8. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                registerStudent();
+                break;
+
+            case 2:
+                updateStudent();
+                break;
+
+            case 3:
+                enrollStudent();
+                break;
+
+            case 4:
+                withdrawStudent();
+                break;
+
+            case 5:
+                removeStudent();
+                break;
+
+            case 6:
+                displayStudents();
+                break;
+
+            case 7:
+                searchAndDisplay();
+                break;
+
+            case 8:
+                cout << "Exiting system...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 8);
+
+    return 0;
+}
